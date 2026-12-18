@@ -1,6 +1,6 @@
 resource "azurerm_resource_group" "main" {
   name     = "rg-appdeploy-tomcat"
-  location = "germanywestcentral"
+  location = "spaincentral"
 
   tags = {
     project = "application-deployment-patterns"
