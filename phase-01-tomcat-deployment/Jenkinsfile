@@ -1,0 +1,54 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building Starry Hello application...'
+
+                sh '''
+                    mvn -B -f application/pom.xml clean package
+                    test -s application/target/starry-hello.war
+                '''
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application to Tomcat...'
+
+                sh '''
+                    set -e
+
+                    SSH_KEY="/var/lib/jenkins/.ssh/id_ed25519"
+                    WAR_FILE="application/target/starry-hello.war"
+                    TOMCAT_HOST="10.0.1.4"
+
+                    scp \
+                      -i "$SSH_KEY" \
+                      -o BatchMode=yes \
+                      -o StrictHostKeyChecking=yes \
+                      "$WAR_FILE" \
+                      "tomcat-deploy@$TOMCAT_HOST:/tmp/starry-hello.war"
+
+                    ssh \
+                      -i "$SSH_KEY" \
+                      -o BatchMode=yes \
+                      -o StrictHostKeyChecking=yes \
+                      "tomcat-deploy@$TOMCAT_HOST" \
+                      'sudo -n /usr/local/bin/deploy-starry-hello'
+                '''
+            }
+        }
+    }
+}

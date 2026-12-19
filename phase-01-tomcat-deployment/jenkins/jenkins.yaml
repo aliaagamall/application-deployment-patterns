@@ -1,0 +1,3 @@
+jenkins:
+  systemMessage: "Managed as Code - Application Deployment Patterns"
+  numExecutors: 2
