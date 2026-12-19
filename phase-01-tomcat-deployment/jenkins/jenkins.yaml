@@ -1,3 +1,26 @@
 jenkins:
   systemMessage: "Managed as Code - Application Deployment Patterns"
   numExecutors: 2
+
+jobs:
+  - script: >
+      pipelineJob('phase-01-tomcat-deployment') {
+        description('Build and deploy Starry Hello to Azure Tomcat VM')
+        triggers {
+          scm('H/5 * * * *')
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/aliaagamall/application-deployment-patterns.git')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('phase-01-tomcat-deployment/Jenkinsfile')
+            lightweight()
+          }
+        }
+      }
